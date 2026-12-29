@@ -95,7 +95,7 @@ function render(){
  if(!S.role)return;
  const screen=$('screen');const list=currentLeaves();const r=rule();
  if(S.role==='employee'){
-  if(S.view==='profile')screen.innerHTML=`<section class="panel"><div class="panel-head"><h2>ข้อมูลส่วนตัวของฉัน</h2></div>${profile(S.employee)}</section><section class="panel"><div class="panel-head"><div><h2>สิทธิ์วันลา ปี ${S.year+543}</h2><p>ข้อมูลตามที่แอดมินบันทึก</p></div>${action('my-leaves','ดูประวัติวันลา')}</div>${balance(S.employee)}</section>`;
+  if(S.view==='profile')screen.innerHTML=`<section class="panel"><div class="panel-head"><h2>ข้อมูลส่วนตัวของฉัน</h2>${action('edit-my-profile','แก้ไขข้อมูลส่วนตัว','','')}</div>${profile(S.employee)}</section><section class="panel"><div class="panel-head"><div><h2>สิทธิ์วันลา ปี ${S.year+543}</h2><p>ข้อมูลตามที่แอดมินบันทึก</p></div>${action('my-leaves','ดูประวัติวันลา')}</div>${balance(S.employee)}</section>`;
   else screen.innerHTML=`<section class="panel"><div class="panel-head"><div><h2>สิทธิ์วันลา ปี ${S.year+543}</h2><p>${esc(fullName(S.employee))}</p></div></div>${balance(S.employee)}</section><section class="panel"><div class="panel-head"><h2>ประวัติวันลา</h2></div>${leaveTable(list)}</section>`;return;
  }
  if(S.view==='overview'){
@@ -114,6 +114,11 @@ function renderFilter(){if(!$('filter-results'))return;const f=S.filters;if(S.vi
 function openModal(title,html){$('modal-title').textContent=title;$('modal-body').innerHTML=html;if(!$('modal').open)$('modal').showModal();$('modal').scrollTop=0;}
 function closeModal(){if($('modal').open)$('modal').close();$('modal-body').replaceChildren();}
 function modalFoot(label='บันทึกข้อมูล',extra=''){return `<div id="modal-error" class="notice danger" hidden role="alert"></div><div class="modal-footer">${extra}<button type="button" class="btn outline" data-action="close-modal">ยกเลิก</button><button type="submit" class="btn">${esc(label)}</button></div>`;}
+function myProfileForm(){
+  if(S.role!=='employee'||S.view!=='profile'||!S.employee)return;
+  const x=S.employee;
+  openModal('แก้ไขข้อมูลส่วนตัว',`<form id="my-profile-form"><p class="muted">แก้ไขได้เฉพาะข้อมูลส่วนตัว หากเปลี่ยนชื่อ ให้ใช้ชื่อใหม่ในการเข้าสู่ระบบครั้งต่อไป</p><div class="form-grid">${field('ชื่อจริง *','first_name',x.first_name,'text','required maxlength="150"')}${field('นามสกุล *','last_name',x.last_name,'text','required maxlength="150"')}${field('ชื่อเล่น','nickname',x.nickname,'text','maxlength="100"')}${field('วันเกิด','birth_date',x.birth_date,'date')}${field('เบอร์โทรศัพท์','phone',x.phone,'tel','maxlength="50"')}${field('อีเมล','email',x.email,'email','maxlength="150"')}<div class="field-wide">${passInput('ยืนยันรหัสผ่านปัจจุบัน *')}</div></div><div class="notice">รูปโปรไฟล์ รหัสพนักงาน แผนก ตำแหน่ง วันที่เริ่มงาน สถานะ หมายเหตุ และข้อมูลวันลา แก้ไขได้เฉพาะแอดมิน</div>${modalFoot('บันทึกข้อมูลส่วนตัว')}</form>`);
+}
 function employeeForm(e=null){
   const x=e||{};S.photo=x.photo_data||'';S.photoPending=false;
   openModal(e?'แก้ไขข้อมูลพนักงาน':'เพิ่มพนักงานใหม่',`<form id="employee-form" data-id="${esc(x.id||'')}"><div class="photo-editor"><div id="photo-preview">${avatar(x,true)}</div><label class="field"><span>รูปพนักงาน</span><input type="file" id="photo-file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG, WEBP · ระบบย่อรูปให้อัตโนมัติ</small><button type="button" class="text-btn" data-action="remove-photo">ลบรูป</button></label></div><div class="form-grid">${field('รหัสพนักงาน *','employee_code',x.employee_code,'text','required maxlength="50"')}${field('ชื่อเล่น','nickname',x.nickname,'text','maxlength="100"')}${field('ชื่อจริง *','first_name',x.first_name,'text','required maxlength="150"')}${field('นามสกุล *','last_name',x.last_name,'text','required maxlength="150"')}${field('วันเกิด','birth_date',x.birth_date,'date')}${field('วันที่เริ่มงาน','start_date',x.start_date,'date')}${field('แผนก *','department',x.department,'text','required maxlength="150" list="departments"')}${field('ตำแหน่ง','position',x.position,'text','maxlength="150"')}${field('เบอร์โทรศัพท์','phone',x.phone,'tel','maxlength="50"')}${field('อีเมล','email',x.email,'email','maxlength="150"')}${selectField('สถานะ','status',Object.entries(statusName),x.status||'active','',true)}${textArea('หมายเหตุ','notes',x.notes,'maxlength="4000"')}</div><datalist id="departments">${[...new Set(S.employees.map(e=>e.department))].map(d=>`<option value="${esc(d)}"></option>`).join('')}</datalist>${modalFoot(e?'บันทึกการแก้ไข':'เพิ่มพนักงาน',e?action('delete-employee','ลบพนักงาน',e.id,'danger'):'')}</form>`);
@@ -154,6 +159,35 @@ async function handleSubmit(form){
       if(gen!==S.generation)return;
       S.generation++;S.role='employee';S.employee=data.employee;S.employees=[data.employee];S.leaves=data.leaves||[];S.rules=data.rules||[];form.reset();$('auth-content').replaceChildren();setApp();return;
     }
+    if(form.id==='my-profile-form'){
+      if(S.role!=='employee'||S.view!=='profile'||!S.employee)throw Error('not authorized');
+      message('modal-error');
+      const data={};
+      for(const k of ['first_name','last_name','nickname','phone','email'])data[k]=String(f[k]||'').trim();
+      if(!data.first_name||!data.last_name){message('modal-error','กรุณากรอกชื่อและนามสกุลให้ครบ');return;}
+      if(!f.password||new TextEncoder().encode(f.password).length>72){message('modal-error','กรุณากรอกรหัสผ่านปัจจุบันให้ถูกต้อง');return;}
+      data.birth_date=f.birth_date||null;
+      const {data:result,error}=await S.db.rpc('hr_employee_update_profile',{
+        p_employee_id:S.employee.id,p_name:fullName(S.employee),p_password:f.password,
+        p_expected_updated_at:S.employee.updated_at,p_profile:data
+      });
+      if(gen!==S.generation||S.role!=='employee')return;
+      if(error)throw error;
+      if(!result?.ok){
+        const text=result?.error==='limited'?'ลองยืนยันรหัสหลายครั้งเกินไป กรุณารอ 15 นาที':
+          result?.error==='stale'?'ข้อมูลมีการเปลี่ยนแปลง กรุณาออกจากระบบและเข้าสู่ระบบใหม่ก่อนแก้ไข':
+          result?.error==='invalid_data'?'ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบชื่อ วันเกิด และอีเมล':
+          'รหัสผ่านไม่ถูกต้อง หรือบัญชีถูกเปลี่ยนแปลง กรุณาลองใหม่หรือติดต่อแอดมิน';
+        if(form.isConnected){message('modal-error',text);form.querySelector('[name="password"]').value='';}
+        else toast(text);
+        return;
+      }
+      S.employee=result.employee;S.employees=[result.employee];S.leaves=result.leaves||[];S.rules=result.rules||[];
+      $('account-label').textContent=fullName(S.employee);$('dashboard-title').textContent=`สวัสดี ${S.employee.first_name}`;
+      $('dashboard-subtitle').textContent=S.employee.department;
+      if(form.isConnected)closeModal();
+      render();toast('บันทึกข้อมูลส่วนตัวเรียบร้อย');return;
+    }
     if(S.role!=='admin')throw Error('not authorized');
     if(form.id==='employee-form'){
       if(S.photoPending){message('modal-error','กรุณารอให้ระบบเตรียมรูปภาพเสร็จก่อน');return;}
@@ -176,7 +210,7 @@ async function handleSubmit(form){
       const data={leave_year:S.year,sick_limit:Number(f.sick_limit),vacation_limit:Number(f.vacation_limit),personal_limit:f.personal_limit===''?null:Number(f.personal_limit)};
       const {error}=await S.db.from('hr_leave_rules').upsert(data,{onConflict:'leave_year'});if(error)throw error;await loadAdmin();toast('บันทึกสิทธิ์วันลาเรียบร้อย');
     }
-  }catch(e){const target=S.role==='admin'?($('modal').open?'modal-error':'app-message'):'auth-error';if($(target))message(target,errText(e));else toast(errText(e));}
+  }catch(e){const target=form.id==='my-profile-form'?(form.isConnected?'modal-error':'app-message'):S.role==='admin'?($('modal').open?'modal-error':'app-message'):'auth-error';if($(target))message(target,errText(e));else toast(errText(e));}
   finally{setBusy(form,false);}
 }
 async function convertPhoto(file){
@@ -185,7 +219,7 @@ async function convertPhoto(file){
  const url=URL.createObjectURL(file);
  try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');const scale=Math.min(1,640/Math.max(img.width,img.height));c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);let data=c.toDataURL('image/jpeg',.82);if(data.length>400000)data=c.toDataURL('image/jpeg',.6);if(data.length>400000)throw Error('รูปมีขนาดใหญ่เกินไป');return data;}finally{URL.revokeObjectURL(url);}
 }
-document.addEventListener('submit',e=>{if(['employee-form','leave-form','login-form','activation-form','rules-form'].includes(e.target.id)){e.preventDefault();handleSubmit(e.target);}});
+document.addEventListener('submit',e=>{if(['employee-form','leave-form','login-form','activation-form','rules-form','my-profile-form'].includes(e.target.id)){e.preventDefault();handleSubmit(e.target);}});
 document.addEventListener('input',e=>{if(e.target.id==='filter-search'){S.filters.search=e.target.value;S.page=1;renderFilter();}});
 document.addEventListener('change',async e=>{
  const t=e.target;
@@ -205,6 +239,7 @@ document.addEventListener('click',async e=>{
   if(a==='tab'){changeView(b.dataset.view);return;}
   if(a==='my-leaves'){changeView('my-leaves');return;}
   if(a==='close-modal'){closeModal();return;}
+  if(a==='edit-my-profile'&&S.role==='employee'&&S.view==='profile'){myProfileForm();return;}
   if(S.role!=='admin')return;
   if(a==='refresh'){await loadAdmin();return;}
   if(a==='page'){S.page+=Number(b.dataset.delta);renderFilter();return;}
