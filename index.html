@@ -1,10 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <title>TSPS Information</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#114b91">
+<meta name="referrer" content="no-referrer">
+<title>T.SPS CORPORATION CO.,LTD. | ระบบข้อมูลพนักงาน</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script src="config.js" defer></script>
+<script src="script.js" defer></script>
 </head>
 <body>
-    <h1>เว็บไซต์อยู่ระหว่างการพัฒนา</h1>
+<header class="topbar">
+  <div class="top-inner">
+    <a class="brand" href="#" aria-label="หน้าแรก"><img id="brand-logo" alt="โลโก้บริษัท"><span><strong id="brand-name">T.SPS CORPORATION CO.,LTD.</strong><small>ระบบข้อมูลพนักงาน</small></span></a>
+    <nav id="top-actions" hidden><span id="account-label"></span><button class="btn outline small" data-action="logout">ออกจากระบบ</button></nav>
+  </div>
+</header>
+<main id="main" class="shell">
+  <section id="auth-view">
+    <div class="welcome" id="welcome-banner"><div class="welcome-content"><span class="eyebrow">EMPLOYEE PORTAL</span><h1>ระบบข้อมูลพนักงาน</h1><p>ข้อมูลส่วนตัวและสิทธิ์การลาประจำปี</p></div></div>
+    <div class="login-layout">
+      <div class="login-card">
+        <div class="auth-tabs" role="group" aria-label="เลือกประเภทการเข้าสู่ระบบ">
+          <button type="button" data-action="auth-mode" data-mode="employee" class="active">พนักงาน</button>
+          <button type="button" data-action="auth-mode" data-mode="admin">แอดมิน</button>
+        </div>
+        <div id="auth-content"></div>
+        <div id="auth-error" class="notice danger" role="alert" hidden></div>
+        <div id="config-warning" class="notice" hidden>ระบบยังไม่ได้เชื่อมฐานข้อมูล กรุณาตั้งค่า Supabase ตามคู่มือก่อนใช้งานจริง</div>
+      </div>
+      <aside class="login-side">
+        <span class="section-kicker">PERSONNEL INFORMATION</span>
+        <h2>ข้อมูลของคุณ<br>ในที่เดียว</h2>
+        <p>ตรวจสอบข้อมูลส่วนตัวและวันลาที่ใช้ไป รวมถึงสิทธิ์วันลาคงเหลือผ่านมือถือหรือคอมพิวเตอร์</p>
+        <div class="side-line"><span class="check-icon">✓</span> ข้อมูลพนักงานเป็นส่วนตัว</div>
+        <div class="side-line"><span class="check-icon">✓</span> แก้ไขข้อมูลได้เฉพาะแอดมิน</div>
+        <div class="side-line"><span class="check-icon">✓</span> เริ่มต้นปี พ.ศ. 2570</div>
+      </aside>
+    </div>
+  </section>
+  <section id="app-view" hidden>
+    <div class="welcome dashboard-banner" id="dashboard-banner"><div class="welcome-content"><span class="eyebrow" id="portal-label">HR MANAGEMENT</span><h1 id="dashboard-title">ระบบข้อมูลพนักงาน</h1><p id="dashboard-subtitle">T.SPS CORPORATION CO.,LTD.</p></div></div>
+    <div class="app-heading">
+      <nav id="app-tabs" class="app-tabs" aria-label="เมนูหลัก"></nav>
+      <label class="year-control" for="year-select">ปี พ.ศ. <select id="year-select" aria-label="ปี พ.ศ."></select></label>
+    </div>
+    <div id="app-message" class="notice danger" role="alert" hidden></div>
+    <div id="screen" aria-live="polite"></div>
+  </section>
+</main>
+<footer class="footer"><strong>T.SPS CORPORATION CO.,LTD.</strong><span>ระบบข้อมูลพนักงานและวันลา</span></footer>
+<dialog id="modal"><div class="modal-head"><h2 id="modal-title"></h2><button class="icon-btn" type="button" data-action="close-modal" aria-label="ปิด">×</button></div><div id="modal-body"></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
 </body>
 </html>
